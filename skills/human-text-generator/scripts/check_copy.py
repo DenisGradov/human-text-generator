@@ -123,11 +123,63 @@ VERBS = """
 зміни змініть
 відклади відкладіть
 порівнюй порівнюйте
+увійди увійдіть
+вийди вийдіть
+поверни поверніть
+завантаж завантажте
+скасуй скасуйте
+видали видаліть
+віднови відновіть
+онови оновіть
+відправ відправте
+відредагуй відредагуйте
+скопіюй скопіюйте
+переглянь перегляньте
+здійсни здійсніть
+збережеш збережете
+надішлеш надішлете
+відкриєш відкриєте
+повернешся повернетеся
 """
 VERB_S, VERB_P = [set(items) for items in zip(*(line.split() for line in VERBS.splitlines() if line))]
 
 DASH_EXTRA = set("\u00ad\u2043\u2212\ufe58\ufe63\uff0d\u2e3a\u2e3b")
 UA = "А-Яа-яІіЇїЄєҐґ"
+
+# These forms also name objects in common UI phrases. Only exempt noun contexts.
+NOUN_CONTEXT = {
+    "зміни": (r"зберегти|збережіть|зберігати|скасувати|скасуйте|внести|внесіть|"
+              r"переглянути|перегляньте|підтвердити|підтвердьте|незбережені|усі|всі|останні|ці|ваші",
+              r"(?:не\s+)?(?:збережено|внесено|скасовано|застосовано)|набудуть|набули|внесені|збережені"),
+    "назви": (r"перевірте|перевірити|змінити|змініть|введіть|ввести|вкажіть|нові|усі|всі|ці",
+              r"файлів|папок|книжок|розділів|сторінок"),
+    "переклади": (r"показати|покажіть|перевірити|перевірте|нові|усі|всі|ваші", r"слів|фраз|збережено"),
+}
+
+
+def noun_context(text, match):
+    word = match.group().lower()
+    if word not in NOUN_CONTEXT:
+        return False
+    before, after = NOUN_CONTEXT[word]
+    left = text[:match.start()].lower()
+    right = text[match.end():].lower()
+    return bool(re.search(rf"\b(?:{before})\s+$", left)
+                or re.match(rf"\s+(?:{after})\b", right))
+
+
+# Offer a second reading of these phrases. Keep facts and the reader's register.
+WORDING = {
+    "uk": (
+        (r"на даний момент", "Consider зараз or omit the time if already clear"),
+        (r"здійсн(?:ити|іть|и|ювати) перевірку", "Consider a form of перевірити"),
+        (r"з метою здійснення", "Name the action and why it matters"),
+    ),
+    "en": (
+        (r"at this point in time", "Consider now or omit the time if already clear"),
+        (r"in order to be able to", "Check whether 'to' keeps the same meaning"),
+    ),
+}
 
 
 PROFILE_KEYS = {"language", "address", "terms", "voice"}
@@ -221,7 +273,11 @@ def check(rows, config=None):
         for q in sorted(row.get("quotes", []), key=len, reverse=True):
             free = free.replace(q, "\0", 1)
         free = VAR.sub("X", free.replace("\0", "X"))
-        if re.search(r"[,;:!?](?=[^\W\d_])|[.](?=[" + UA + r"A-Z])", free):
+        # A period inside a filename or email is normal. For English lowercase
+        # restarts, look for a common next instruction followed by another word.
+        if re.search(r"[,;:!?](?=[^\W\d_])|[.](?=[" + UA + r"A-Z])", free) or re.search(
+            r"[a-z]\.(?:try|check|please|click|open|select|enter|go|wait|you|we)\s+[a-z]", free
+        ):
             flag("separator", "Missing space after punctuation")
         if kind != "fragment":
             start = re.sub(r'^[«“(\s-]*', '', t)
@@ -235,8 +291,16 @@ def check(rows, config=None):
                 flag("ending", "Missing sentence ending")
             if re.search(r"[.?!…]{2,}|[?!]»\.$|[,:;][.?!,:;]|[.?!][,;:]", t):
                 flag("punctuation", "Repeated punctuation")
-            if re.search(r"[.!?][»”]? +[«“(]?[a-zа-яіїєґ]", free):
+            sentences = re.sub(r"\b(\d+)\s+(хв|год|сек)\.(?=\s+[а-яіїєґ])", r"\1 \2", free)
+            if re.search(r"[.!?][»”]?\s+(?:-\s+)?[«“(]?[a-zа-яіїєґ]", sentences):
                 flag("case", "Lowercase after a sentence break")
+            if not dialog:
+                for phrase, detail in WORDING[lang]:
+                    if re.search(rf"\b{phrase}\b", free, re.I):
+                        flag("wording-review", detail)
+                if uk and re.search(r"\b(?:[Мм]ожеш|[Мм]ожете|[Хх]очеш|[Хх]очете)\s+"
+                                    r"[А-ЯІЇЄҐ][а-яіїєґ’]+ти(?:ся)?\b", free):
+                    flag("case", "Check capitalization of the infinitive")
             if not dialog and re.search(r"[!…]|\.{2,}|[\U0001F300-\U0001FAFF]", free):
                 flag("tone", "Check expressive punctuation or emoji")
             if not dialog and re.search(r"\b[А-ЯІЇЄҐ]{3,}\b", free):
@@ -260,7 +324,7 @@ def check(rows, config=None):
             for m in WORD.finditer(free):
                 word = m.group()
                 low = word.lower()
-                if low in ((PL | VERB_P) if addr == "ти" else (SG | VERB_S)):
+                if low in ((PL | VERB_P) if addr == "ти" else (SG | VERB_S)) and not noun_context(free, m):
                     flag("address", f"Check {word}, expected {addr}")
                 if low in PL | SG and word != low:
                     prefix = free[:m.start()].rstrip(" «“(-")

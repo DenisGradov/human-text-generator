@@ -8,11 +8,12 @@ Use this skill when someone asks you to write, translate, edit or audit Ukrainia
 - In a project with the skill installed, use `$human-text-generator` or read `.agents/skills/human-text-generator/SKILL.md` and its `references/style.md`. Start in the target project's root. Follow its instructions and writing guide. Read `.human-text-generator.json` if present. Default to Ukrainian and «ти» if no language or register is specified.
 - For a blind edit, rely on the supplied text, the stated constraints and the general style rules. Skip project research. For a review or draft, return the text in chat and leave application files untouched.
 - If asked to install the skill, run `python3 install.py /path/to/project` from this checkout. For an existing managed copy use `--update`. Stop on local edits and report them. Keep project profiles, actual user text and private examples in the target project.
+- When setting up a project's writing style, use the [profile setup guide](skills/human-text-generator/references/style.md#establish-a-project-voice). Verify the saved settings from the target project's root before reporting success.
 
 ## Write and verify
 
 1. Identify the speaker, audience, screen state and available actions. Keep known facts, conditions, names, numbers, placeholders and negations. Flag missing facts that would change the message. Avoid guessing causes, outcomes or deadlines.
-2. Write the shortest natural version that still tells the reader what happened and what they can do. Read the message with each button. Keep one term per action. Check Ukrainian verbs as well as pronouns against the chosen register. Use sentence case and only the ASCII hyphen `-` for a dash.
+2. Keep a good original. When you edit, read the result in context with the next line or button. Keep details that change the reader's decision, even if they take another sentence. Follow the examples in the skill's style guide for ambiguity and dialogue. Check Ukrainian verbs and pronouns against the chosen register. Use sentence case and only the ASCII hyphen `-` for a dash.
 3. For interface work, check related strings together. Give each a unique id, kind and text. Include source for placeholders and reuse an action id for identical actions. Use the style guide for dialogue and quotes. From an installed project's root, run this example with Python 3.9 or later, replacing the sample with your draft.
 
 ```sh

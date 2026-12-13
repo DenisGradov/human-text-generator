@@ -22,6 +22,52 @@ def codes(rows, profile=None):
 
 
 class Style(unittest.TestCase):
+    def test_address_in_context(self):
+        formal = {"address": "ви"}
+        for text, kind in [
+            ("Зберегти зміни", "button"), ("Зміни збережено.", "message"),
+            ("Зміни не збережено.", "message"), ("Перевірте назви файлів.", "instruction"),
+            ("Перегляньте переклади слів.", "instruction"),
+        ]:
+            with self.subTest(text=text):
+                self.assertFalse(check([row(text, kind)], formal))
+        for text in ("Зміни пароль.", "Назви файл.", "Переклади речення.",
+                     "Увійди в профіль.", "Збережіть зміни й завантаж файл."):
+            with self.subTest(text=text):
+                self.assertIn("address", codes([row(text)], formal))
+        for text in ("Вибери файл і завантажте його.", "Увійдіть у профіль.",
+                     "Якщо забули пароль, відновіть його."):
+            with self.subTest(text=text):
+                self.assertIn("address", codes([row(text)]))
+        self.assertFalse(check([row("Вибери файл і завантаж його.")]))
+
+    def test_wording_review(self):
+        for text, lang in [
+            ("На даний момент звіт недоступний.", "uk"),
+            ("Можеш здійснити перевірку відповіді.", "uk"),
+            ("З метою здійснення оплати введи код.", "uk"),
+            ("At this point in time, the report is unavailable.", "en"),
+            ("Sign in in order to be able to edit.", "en"),
+        ]:
+            with self.subTest(text=text):
+                self.assertIn("wording-review", codes([row(text, lang=lang)]))
+        for item in [row("Зараз звіт недоступний."), row("Перевір відповідь."),
+                     row("Sign in to edit.", lang="en"),
+                     row("Знайди фразу «на даний момент».", quotes=["на даний момент"]),
+                     row("At this point in time, yes.", "dialogue", lang="en")]:
+            self.assertFalse(check([item]))
+
+    def test_sentence_boundaries(self):
+        for text in ("До зустрічі 2 хв. Можеш ще попрацювати.",
+                     "Залишилося 2 хв. до зустрічі.", "Можеш повернутися пізніше."):
+            self.assertFalse(check([row(text)]))
+        for text in ("Ти можеш Повернутися пізніше.", "Готово.\u00a0спробуй знову.",
+                     "Готово. - далі."):
+            self.assertIn("case", codes([row(text)]))
+        for text in ("Write to support@example.com.", "Open report.pdf.", "Done. Try again."):
+            self.assertFalse(check([row(text, lang="en")]))
+        self.assertIn("separator", codes([row("Done.try again.", lang="en")]))
+
     def test_project_voice(self):
         for addr, allowed, denied in [
             ("ти", "Вибери файл.", "Виберіть файл."),
