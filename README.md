@@ -1,14 +1,69 @@
 # Human Text Generator
 
-A writing skill for AI agents, with a local Python checker for product text. Use it to draft an empty state, edit a conversation or check a release for inconsistent labels. The agent writes the text. Python checks the strings without sending them anywhere.
+## Як почати
 
-The skill supports Ukrainian and English. Ukrainian has additional checks for forms of address, preferred words and punctuation. English receives basic punctuation, placeholder and consistency checks.
+Відкрий свій проєкт в агенті й надішли йому це повідомлення. Агент вивчить твої тексти та збереже правила, щоб надалі писати в тому ж стилі.
 
-Agents can start with [AGENTS.md](AGENTS.md) for the workflow, a worked example and a local check.
+```text
+Налаштуй Human Text Generator для цього проєкту.
+Візьми навичку з https://github.com/DenisGradov/human-text-generator
 
-## Try it in a project
+1. Прочитай README.md та AGENTS.md у репозиторії навички. Переглянь
+   install.py і встанови навичку в цей проєкт. Якщо вона вже є,
+   перевір її версію та збережи локальні правки.
 
-Use Python 3.9 or later. No Python packages, API keys or model downloads are required for the checker. Generation requires a compatible AI agent.
+2. З’ясуй, для кого ми пишемо. Прочитай правила проєкту й добери
+   приклади з різних ситуацій. Як ми вітаємося, пояснюємо помилку,
+   пропонуємо дію? Які слова повторюються на кнопках і в підказках?
+   Відрізняй сталі рішення від випадкових помилок. Якщо приклади
+   суперечать одне одному, спирайся на затверджені правила.
+   Уточни лише те, що справді змінить зміст або тон.
+
+3. Збережи мову, форму звертання, тон і словник у файлі
+   .human-text-generator.json у корені проєкту за схемою навички.
+   Додай до наявного посібника зі стилю кілька вдалих прикладів
+   і коротко поясни, чому вони працюють. Якщо посібника немає,
+   створи docs/writing-style.md. Збережи чинні домовленості.
+
+4. У файлі інструкцій для агентів цього проєкту вкажи, де лежать
+   навичка, профіль і посібник. Якщо такого файлу немає, створи
+   AGENTS.md. Попроси агентів читати ці матеріали перед роботою
+   з текстами й перевіряти готові рядки локально.
+
+5. Покажи мені три приклади з проєкту у форматі «було / стало».
+   Для кожного поясни одне рішення. Залиш вдалий текст без змін.
+   Перевір зміст, звертання, регістр, пунктуацію та змінні.
+   Замість довгого тире використовуй лише короткий дефіс (-).
+   Запусти перевірку навички й назви файли, які ти змінив.
+
+Поки що зміни лише налаштування навички та документацію.
+Не змінюй тексти в застосунку й нічого не публікуй.
+```
+
+Після налаштування можна писати коротше.
+
+```text
+$human-text-generator Перечитай повідомлення про помилку разом із кнопками.
+Запропонуй один варіант у стилі проєкту. Не змінюй файли.
+```
+
+## Що вміє навичка
+
+Агент пише й редагує тексти інтерфейсу, підказки та діалоги українською й англійською. Локальний скрипт перевіряє пунктуацію, змінні й однакові назви дій. В українських текстах він також перевіряє звертання на «ти» або «ви» та слова зі словника проєкту.
+
+Наприклад, оплата не пройшла. Ми точно знаємо, що гроші не списали, а товар залишився в кошику. Покупець може повторити спробу.
+
+> Не вдалося оплатити замовлення. Гроші не списали. Товар залишився в кошику.
+>
+> **Спробувати ще раз**
+
+Якщо статус платежу невідомий, обіцяти, що гроші не списали, не можна. Такі деталі агент звіряє з умовами завдання.
+
+## Як встановити вручну
+
+Для перевірки потрібен Python 3.9 або новіший. Додаткові пакети й ключі API не потрібні. Щоб створювати тексти, потрібен ШІ-агент.
+
+Заміни `/path/to/your-project` на шлях до свого проєкту.
 
 ```sh
 git clone https://github.com/DenisGradov/human-text-generator.git
@@ -18,42 +73,42 @@ python3 skills/human-text-generator/scripts/check_copy.py --profile examples/for
 python3 install.py /path/to/your-project
 ```
 
-The installer copies the [skill](skills/human-text-generator/SKILL.md) into `.agents/skills/human-text-generator` inside the target project. It does not change application code, project instructions or settings. Review and track the installed files if the team should use the same version. In Codex, invoke `$human-text-generator`. For an agent without skill discovery, point it to the installed SKILL.md and its references.
+Інсталятор копіює [навичку](skills/human-text-generator/SKILL.md) до `.agents/skills/human-text-generator` у твоєму проєкті. Профіль та інструкції створює агент за запитом або ти вручну. У Codex звертайся до навички через `$human-text-generator`. Якщо агент не знаходить її автоматично, вкажи шлях до встановленого `SKILL.md`.
 
-Example request:
+## Як зберегти стиль проєкту
 
-> Use $human-text-generator to rewrite this checkout message in Ukrainian. The item is still in the cart. Payment was not taken. A retry button is available. Give me the message and the button label.
+Поклади `.human-text-generator.json` у корінь проєкту. За замовчуванням навичка використовує українську мову й звертання на «ти». У [прикладі для бібліотеки](examples/formal.json) обрано «ви». Для англійської вкажи `"language": "en"`. Мову окремого рядка можна задати в полі `lang`.
 
-Possible result:
+Агент читає опис голосу проєкту в полі `voice` і приклади в посібнику. Скрипт враховує поля `language`, `address` і `terms`. Зберігай внутрішні приклади у своєму проєкті. [Інструкція для агентів](AGENTS.md) пояснює, як перевірити готовий текст.
 
-> Оплата не пройшла. Гроші не списано, товар залишився в кошику.
->
-> **Спробувати ще раз**
+## Як перевірити рядки
 
-The details about the payment and cart come from the request. Without those facts, the agent should flag them for review.
-
-## Keep the voice in the project
-
-Create `.human-text-generator.json` in the target project's root. For example, [formal.json](examples/formal.json) uses «ви» for a library. Without a profile the default is Ukrainian with «ти». For English, set `"language": "en"`. You can still mix languages in a batch by setting lang per row.
-
-The agent reads voice and the target project's writing guide. The checker reads the default language, Ukrainian address and preferred words. Keep sensitive examples and business-specific rules in the target project. For consistent application, add a short instruction to that project's AGENTS.md or CLAUDE.md:
-
-> For user-facing text, use .agents/skills/human-text-generator/SKILL.md with .human-text-generator.json and our writing guide. Read the actual screen state before promising what happens next.
-
-## Run checks without an agent
-
-From the target project root:
+Запусти команду з кореня свого проєкту. Підготуй `strings.json` за [прикладом](examples/strings.json) і [правилами для кожного типу рядка](skills/human-text-generator/references/style.md).
 
 ```sh
 python3 .agents/skills/human-text-generator/scripts/check_copy.py strings.json
 ```
 
-The checker accepts a JSON array from a file or stdin. See the [schema and style rules](skills/human-text-generator/references/style.md) and [sample batch](examples/strings.json). Exit 0 means no findings, 1 means review the flagged strings, 2 means invalid input. It never rewrites files. It does not parse source code, render screens, guarantee grammar or verify business claims.
+Скрипт читає масив JSON з файлу або стандартного вводу. Він не змінює файлів і нікуди не надсилає текст.
 
-## Update
+| Код завершення | Що це означає |
+|---|---|
+| 0 | Скрипт не знайшов зауважень. Перечитай текст у контексті. |
+| 1 | Переглянь позначені рядки. |
+| 2 | Перевір формат даних і профіль проєкту. |
 
-Review upstream changes in the cloned repository. From that checkout, run `python3 install.py --update /path/to/your-project`. The installer refuses to overwrite an unmanaged or locally modified skill. The project profile remains separate. For a reproducible installation, use a reviewed Git commit and keep the installed version under version control.
+Скрипт не бачить екрана й не перевіряє факти. Прочитай повідомлення разом із кнопками та підстав справжні значення замість змінних.
 
-## License and attribution
+## Як оновити навичку
 
-Copyright (c) 2026 DenisGradov. Released under the [MIT License](LICENSE). Keep the copyright and permission notices in copies or substantial portions of the software. The installer includes the license in the skill directory.
+Отримай і переглянь зміни в локальній копії цього репозиторію. З її кореня запусти команду.
+
+```sh
+python3 install.py --update /path/to/your-project
+```
+
+Інсталятор зупиниться, якщо попередню копію встановлено вручну або змінено локально. Профіль проєкту залишається на місці.
+
+## Ліцензія й авторство
+
+© 2026 DenisGradov. [Ліцензія MIT](LICENSE) дозволяє використовувати й змінювати навичку. У копіях програми або її суттєвих частин зберігай повідомлення про авторські права та умови дозволу. Інсталятор додає ліцензію до папки навички.
