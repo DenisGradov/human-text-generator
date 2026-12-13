@@ -10,6 +10,8 @@ Use this skill when someone asks you to write, translate, edit or audit Ukrainia
 - If asked to install the skill, run `python3 install.py /path/to/project` from this checkout. For an existing managed copy use `--update`. Stop on local edits and report them. Keep project profiles, actual user text and private examples in the target project.
 - When setting up a project's writing style, use the [profile setup guide](skills/human-text-generator/references/style.md#establish-a-project-voice). Verify the saved settings from the target project's root before reporting success.
 
+For onboarding or a rendered UI, follow the [screen review guide](skills/human-text-generator/references/screens.md). Compare the actual view with the intended next step. Save project typography choices in the project guide. The string checker cannot assess a screen.
+
 ## Write and verify
 
 1. Identify the speaker, audience, screen state and available actions. Keep known facts, conditions, names, numbers, placeholders and negations. Flag missing facts that would change the message. Avoid guessing causes, outcomes or deadlines.

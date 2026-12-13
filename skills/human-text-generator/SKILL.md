@@ -1,6 +1,6 @@
 ---
 name: human-text-generator
-description: Write, translate, edit or audit Ukrainian and English product text, short prose and dialogue. Use when establishing a project's writing style, adapting copy to an existing voice or checking UI strings for consistent wording, address and punctuation.
+description: Write, translate, edit or audit Ukrainian and English product text, short prose and dialogue. Use when establishing a project's writing style, adapting copy to an existing voice or checking UI strings for consistent wording, address and punctuation. Review onboarding, typography, spacing and visual hierarchy when evaluating interface copy in context.
 ---
 
 # Human Text Generator
@@ -21,6 +21,10 @@ Work out who is speaking, what happened, what the reader already sees, what they
 - In dialogue, read each reply against the previous line. Preserve relationships, negation, uncertainty and the result in translation. If the source leaves gender open, use neutral phrasing only when it sounds natural and keeps the same actor. When a direct past-tense question needs gender, keep the direct question. Give variants or ask for the missing detail if a single final line is required. Avoid awkward workarounds that turn a person's action into an event.
 - In educational content check that the source supports the key. An unstated fact is not a negative answer. Never explain a correct answer as a mistake.
 - In longer prose, give each paragraph a purpose. Vary rhythm where it helps the reader. Retain the details that show why the point matters. The interface checker is for individual strings, not whole documents.
+
+## Review interface text in context
+
+For onboarding, screen audits or layout work, read the [screen review guide](references/screens.md). Check the first visit, next action, visual grouping, typography and accessibility in the target build. Match the project's design system. For a copy-only task, flag layout concerns separately.
 
 ## Check the result
 

@@ -9,7 +9,8 @@ import tempfile
 NAME = "human-text-generator"
 SRC = Path(__file__).resolve().parent / "skills" / NAME
 LEGACY_FILES = ("SKILL.md", "agents/openai.yaml", "references/style.md", "scripts/check_copy.py")
-FILES = (*LEGACY_FILES, "LICENSE")
+LICENSED_FILES = (*LEGACY_FILES, "LICENSE")
+FILES = (*LICENSED_FILES, "references/screens.md", "scripts/contrast.py")
 STAMP = ".human-text-generator.sha256"
 
 
@@ -32,8 +33,13 @@ def install(project, update=False):
     if dest.exists():
         if not (dest / STAMP).is_file() or any(p.is_symlink() for p in dest.rglob("*")):
             raise ValueError("Refusing to overwrite an unmanaged installation")
-        # A pre-license installation must still match its original stamp.
-        current = fingerprint(dest, FILES if (dest / "LICENSE").exists() else LEGACY_FILES)
+        # Match complete previous packages only. Never replace untracked local files.
+        paths = {p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file()}
+        manifest = next((v for v in (FILES, LICENSED_FILES, LEGACY_FILES)
+                         if paths == set(v) | {STAMP}), None)
+        if manifest is None:
+            raise ValueError("Extra files detected or managed files missing. Review the installed skill first")
+        current = fingerprint(dest, manifest)
         if current != (dest / STAMP).read_text().strip():
             raise ValueError("Local edits detected. Review the installed skill first")
         if current == revision:
@@ -41,9 +47,6 @@ def install(project, update=False):
             return
         if not update:
             raise ValueError("Use --update to replace a managed copy")
-        if any(p.is_file() and p.relative_to(dest).as_posix() not in (*FILES, STAMP)
-               for p in dest.rglob("*")):
-            raise ValueError("Extra files detected. Review the installed skill first")
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         stage, backup = Path(tmp) / "new", Path(tmp) / "old"
