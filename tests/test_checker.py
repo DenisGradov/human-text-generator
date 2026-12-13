@@ -74,6 +74,29 @@ class Style(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check([row("A.")], cfg)
 
+    def test_upgrade_preserves_attribution_and_local_edits(self):
+        installer = runpy.run_path(str(ROOT / "install.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            dest = project / ".agents/skills" / NAME
+            for name in installer["LEGACY_FILES"]:
+                path = dest / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes((ROOT / "skills" / NAME / name).read_bytes())
+            stamp = installer["fingerprint"](dest, installer["LEGACY_FILES"])
+            (dest / installer["STAMP"]).write_text(stamp)
+            original = (dest / "SKILL.md").read_bytes()
+            (dest / "SKILL.md").write_text("local edit")
+            with self.assertRaisesRegex(ValueError, "Local edits"):
+                installer["install"](project, update=True)
+            self.assertEqual((dest / "SKILL.md").read_text(), "local edit")
+            (dest / "SKILL.md").write_bytes(original)
+            installer["install"](project, update=True)
+            self.assertEqual((dest / "LICENSE").read_bytes(), (ROOT / "LICENSE").read_bytes())
+            (dest / "LICENSE").write_text("local notice")
+            with self.assertRaisesRegex(ValueError, "Local edits"):
+                installer["install"](project, update=True)
+
     def test_install_and_cli(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)
@@ -83,6 +106,8 @@ class Style(unittest.TestCase):
             subprocess.run(cmd, check=True, capture_output=True)
             installed = project / ".agents/skills" / NAME / "scripts/check_copy.py"
             self.assertEqual(installed.read_bytes(), SCRIPT.read_bytes())
+            self.assertEqual((installed.parents[1] / "LICENSE").read_bytes(),
+                             (ROOT / "LICENSE").read_bytes())
             for data, code in [((ROOT / "examples/strings.json").read_text(), 0),
                                (json.dumps([row("Вибери файл.")]), 1), ("[]", 2),
                                ('[{"id":"a","id":"b","kind":"label","text":"OK"}]', 2)]:

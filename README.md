@@ -4,6 +4,8 @@ A writing skill for AI agents, with a local Python checker for product text. Use
 
 The skill supports Ukrainian and English. Ukrainian has additional checks for forms of address, preferred words and punctuation. English receives basic punctuation, placeholder and consistency checks.
 
+Agents can start with [AGENTS.md](AGENTS.md) for the workflow, a worked example and a local check.
+
 ## Try it in a project
 
 Use Python 3.9 or later. No Python packages, API keys or model downloads are required for the checker. Generation requires a compatible AI agent.
@@ -51,3 +53,7 @@ The checker accepts a JSON array from a file or stdin. See the [schema and style
 ## Update
 
 Review upstream changes in the cloned repository. From that checkout, run `python3 install.py --update /path/to/your-project`. The installer refuses to overwrite an unmanaged or locally modified skill. The project profile remains separate. For a reproducible installation, use a reviewed Git commit and keep the installed version under version control.
+
+## License and attribution
+
+Copyright (c) 2026 DenisGradov. Released under the [MIT License](LICENSE). Keep the copyright and permission notices in copies or substantial portions of the software. The installer includes the license in the skill directory.

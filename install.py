@@ -8,13 +8,14 @@ import tempfile
 
 NAME = "human-text-generator"
 SRC = Path(__file__).resolve().parent / "skills" / NAME
-FILES = ("SKILL.md", "agents/openai.yaml", "references/style.md", "scripts/check_copy.py")
+LEGACY_FILES = ("SKILL.md", "agents/openai.yaml", "references/style.md", "scripts/check_copy.py")
+FILES = (*LEGACY_FILES, "LICENSE")
 STAMP = ".human-text-generator.sha256"
 
 
-def fingerprint(directory):
+def fingerprint(directory, files=FILES):
     digest = hashlib.sha256()
-    for name in FILES:
+    for name in files:
         data = (directory / name).read_bytes()
         digest.update(hashlib.sha256(data).digest())
     return digest.hexdigest()
@@ -31,7 +32,8 @@ def install(project, update=False):
     if dest.exists():
         if not (dest / STAMP).is_file() or any(p.is_symlink() for p in dest.rglob("*")):
             raise ValueError("Refusing to overwrite an unmanaged installation")
-        current = fingerprint(dest)
+        # A pre-license installation must still match its original stamp.
+        current = fingerprint(dest, FILES if (dest / "LICENSE").exists() else LEGACY_FILES)
         if current != (dest / STAMP).read_text().strip():
             raise ValueError("Local edits detected. Review the installed skill first")
         if current == revision:
