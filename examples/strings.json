@@ -1,0 +1,7 @@
+[
+  {"id":"books.title","kind":"title","text":"Моя бібліотека"},
+  {"id":"books.hint","kind":"hint","text":"Виберіть книжку, щоб переглянути опис."},
+  {"id":"books.open","kind":"button","action":"open","text":"Відкрити"},
+  {"id":"books.count","kind":"counter","text":"Книжок у списку: {n}","source":"Усього: {n}"},
+  {"id":"books.en","kind":"button","lang":"en","text":"Open"}
+]
