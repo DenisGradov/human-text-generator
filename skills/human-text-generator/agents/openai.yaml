@@ -1,4 +1,4 @@
 interface:
   display_name: "Human Text Generator"
-  short_description: "Review product copy, typography and screen hierarchy"
-  default_prompt: "Use $human-text-generator to improve these strings while preserving their meaning and the project's voice."
+  short_description: "Редагує UI-тексти й діалоги, пише SEO, SMM і розсилки"
+  default_prompt: "Використай $human-text-generator для тексту в потрібному форматі. Збережи факти та голос проєкту."

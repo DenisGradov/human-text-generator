@@ -1,6 +1,6 @@
 # Human Text Generator for agents
 
-Use this skill when someone asks you to write, translate, edit or audit Ukrainian or English product text. The agent writes and reviews the words. The Python script checks a batch of interface strings locally.
+Use this skill when someone asks you to write, translate, edit or audit Ukrainian or English product text. For a marketing brief, follow the marketing route in SKILL.md and its references/marketing.md. Preserve blind-edit constraints. The agent writes and reviews the words. The Python script checks a batch of interface strings locally.
 
 ## Start here
 

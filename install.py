@@ -10,7 +10,8 @@ NAME = "human-text-generator"
 SRC = Path(__file__).resolve().parent / "skills" / NAME
 LEGACY_FILES = ("SKILL.md", "agents/openai.yaml", "references/style.md", "scripts/check_copy.py")
 LICENSED_FILES = (*LEGACY_FILES, "LICENSE")
-FILES = (*LICENSED_FILES, "references/screens.md", "scripts/contrast.py")
+SCREEN_FILES = (*LICENSED_FILES, "references/screens.md", "scripts/contrast.py")
+FILES = (*SCREEN_FILES, "references/marketing.md")
 STAMP = ".human-text-generator.sha256"
 
 
@@ -35,7 +36,7 @@ def install(project, update=False):
             raise ValueError("Refusing to overwrite an unmanaged installation")
         # Match complete previous packages only. Never replace untracked local files.
         paths = {p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file()}
-        manifest = next((v for v in (FILES, LICENSED_FILES, LEGACY_FILES)
+        manifest = next((v for v in (FILES, SCREEN_FILES, LICENSED_FILES, LEGACY_FILES)
                          if paths == set(v) | {STAMP}), None)
         if manifest is None:
             raise ValueError("Extra files detected or managed files missing. Review the installed skill first")
